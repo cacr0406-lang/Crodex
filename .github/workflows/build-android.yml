@@ -1,0 +1,64 @@
+name: Build Crodex Android (Phone, Tablet & Chromebook)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Compile Crodex APKs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build Phone APK (Release)
+        run: ./gradlew assemblePhoneRelease
+
+      - name: Build Tablet APK (Release)
+        run: ./gradlew assembleTabletRelease
+
+      - name: Build Chromebook APK (Release)
+        run: ./gradlew assembleChromebookRelease
+
+      - name: Rename APKs for clear distribution
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/phone/release/*.apk dist/Crodex-Phone.apk
+          cp app/build/outputs/apk/tablet/release/*.apk dist/Crodex-Tablet.apk
+          cp app/build/outputs/apk/chromebook/release/*.apk dist/Crodex-Chromebook.apk
+          ls -lh dist/
+
+      - name: Upload Crodex Phone APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Crodex-Phone-APK
+          path: dist/Crodex-Phone.apk
+
+      - name: Upload Crodex Tablet APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Crodex-Tablet-APK
+          path: dist/Crodex-Tablet.apk
+
+      - name: Upload Crodex Chromebook APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Crodex-Chromebook-APK
+          path: dist/Crodex-Chromebook.apk

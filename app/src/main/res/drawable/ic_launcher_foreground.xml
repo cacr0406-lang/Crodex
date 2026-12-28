@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer Codex Hexagonal Terminal Frame -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F4F6FB"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round"
+        android:pathData="M54,26 L78,39.8 L78,68.2 L54,82 L30,68.2 L30,39.8 Z" />
+
+    <!-- Inner subtle glow ring -->
+    <path
+        android:fillColor="#1A1F2E"
+        android:pathData="M54,30 L74.5,41.8 L74.5,66.2 L54,78 L33.5,66.2 L33.5,41.8 Z" />
+
+    <!-- Codex Terminal Prompt Chevron '>' -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M40,46 L50,54 L40,62" />
+
+    <!-- Codex Terminal Underscore Cursor '_' with Emerald/Cyan accent -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#10A37F"
+        android:strokeWidth="3.8"
+        android:strokeLineCap="round"
+        android:pathData="M54,62 L67,62" />
+
+    <!-- OpenAI-style 6-point spark accent at top vertex -->
+    <path
+        android:fillColor="#10A37F"
+        android:pathData="M54,35.5 L55.4,39.1 L59,40.5 L55.4,41.9 L54,45.5 L52.6,41.9 L49,40.5 L52.6,39.1 Z" />
+</vector>
