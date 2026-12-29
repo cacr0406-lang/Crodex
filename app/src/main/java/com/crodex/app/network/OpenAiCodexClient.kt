@@ -51,7 +51,8 @@ class OpenAiCodexClient {
             return@withContext CodexTurnResult("", emptyList(), "No hay credenciales de OpenAI configuradas.")
         }
 
-        val endpoint = if (auth.executionMode == ExecutionMode.CLOUD && auth.authMode == AuthMode.OPENAI_ACCOUNT) {
+        val isSessionToken = auth.authMode == AuthMode.OPENAI_ACCOUNT && !token.startsWith("sk-")
+        val endpoint = if (isSessionToken && (auth.executionMode == ExecutionMode.CLOUD || token.startsWith("eyJ"))) {
             // ChatGPT / Codex Cloud backend endpoint
             "https://chatgpt.com/backend-api/codex/responses"
         } else {
@@ -76,10 +77,14 @@ class OpenAiCodexClient {
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     val errBody = response.body?.string()?.take(500) ?: "HTTP ${response.code}"
+                    val hint = when (response.code) {
+                        401, 403 -> "\n\nConsejo: Verifica tu sesión o inicia sesión con una API Key de OpenAI (sk-...) para acceso directo estable."
+                        else -> ""
+                    }
                     return@withContext CodexTurnResult(
                         "",
                         emptyList(),
-                        "Error ${response.code}: $errBody"
+                        "Error ${response.code}: $errBody$hint"
                     )
                 }
 

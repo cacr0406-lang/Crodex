@@ -10,6 +10,13 @@ import com.crodex.app.model.ExecutionMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONObject
+
+enum class ThemeMode(val label: String) {
+    SYSTEM("Sistema"),
+    LIGHT("Blanco"),
+    DARK("Negro")
+}
 
 data class AuthState(
     val isAuthenticated: Boolean = false,
@@ -20,7 +27,8 @@ data class AuthState(
     val baseUrl: String = "https://api.openai.com/v1",
     val selectedModel: String = "gpt-5-codex",
     val executionMode: ExecutionMode = ExecutionMode.LOCAL,
-    val approvalPolicy: ApprovalPolicy = ApprovalPolicy.AUTO_EDIT
+    val approvalPolicy: ApprovalPolicy = ApprovalPolicy.AUTO_EDIT,
+    val themeMode: ThemeMode = ThemeMode.DARK
 )
 
 class AuthManager(context: Context) {
@@ -59,6 +67,8 @@ class AuthManager(context: Context) {
         val execMode = runCatching { ExecutionMode.valueOf(execName) }.getOrDefault(ExecutionMode.LOCAL)
         val policyName = prefs.getString("approval_policy", ApprovalPolicy.AUTO_EDIT.name) ?: ApprovalPolicy.AUTO_EDIT.name
         val policy = runCatching { ApprovalPolicy.valueOf(policyName) }.getOrDefault(ApprovalPolicy.AUTO_EDIT)
+        val themeName = prefs.getString("theme_mode", ThemeMode.DARK.name) ?: ThemeMode.DARK.name
+        val themeMode = runCatching { ThemeMode.valueOf(themeName) }.getOrDefault(ThemeMode.DARK)
 
         val authenticated = when (authMode) {
             AuthMode.API_KEY -> apiKey.isNotBlank()
@@ -74,7 +84,8 @@ class AuthManager(context: Context) {
             baseUrl = baseUrl,
             selectedModel = selectedModel,
             executionMode = execMode,
-            approvalPolicy = policy
+            approvalPolicy = policy,
+            themeMode = themeMode
         )
     }
 
@@ -98,6 +109,49 @@ class AuthManager(context: Context) {
         _authState.value = loadState()
     }
 
+    /**
+     * Accepts a raw OAuth token, an OpenAI API key (sk-...), or a pasted ~/.codex/auth.json object.
+     * Returns an error message in Spanish on failure, or null on success.
+     */
+    fun signInWithTokenOrAuthJson(rawInput: String): String? {
+        val trimmed = rawInput.trim()
+        if (trimmed.isBlank()) return "Pega un token válido o el contenido de auth.json."
+
+        if (trimmed.startsWith("{")) {
+            return try {
+                val json = JSONObject(trimmed)
+                val apiKey = json.optString("OPENAI_API_KEY")
+                    .ifBlank { json.optString("openai_api_key") }
+                    .ifBlank { json.optString("api_key") }
+                if (apiKey.isNotBlank()) {
+                    val base = json.optString("OPENAI_BASE_URL", "https://api.openai.com/v1")
+                    signInWithApiKey(apiKey, base)
+                    return null
+                }
+                val tokens = json.optJSONObject("tokens")
+                val accessToken = tokens?.optString("access_token")
+                    ?.ifBlank { json.optString("accessToken") }
+                    ?.ifBlank { json.optString("access_token") }
+                    .orEmpty()
+                if (accessToken.isNotBlank()) {
+                    val email = json.optString("email", "Codex auth.json")
+                    signInWithOpenAiAccount(accessToken, email)
+                    return null
+                }
+                "No se encontró OPENAI_API_KEY ni access_token dentro del JSON."
+            } catch (_: Exception) {
+                "El JSON pegado no tiene un formato válido."
+            }
+        }
+
+        if (trimmed.startsWith("sk-")) {
+            signInWithApiKey(trimmed)
+        } else {
+            signInWithOpenAiAccount(trimmed, "Cuenta OpenAI")
+        }
+        return null
+    }
+
     fun setModel(model: String) {
         prefs.edit().putString("selected_model", model).apply()
         _authState.value = loadState()
@@ -111,6 +165,20 @@ class AuthManager(context: Context) {
     fun setApprovalPolicy(policy: ApprovalPolicy) {
         prefs.edit().putString("approval_policy", policy.name).apply()
         _authState.value = loadState()
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        prefs.edit().putString("theme_mode", mode.name).apply()
+        _authState.value = loadState()
+    }
+
+    fun cycleThemeMode() {
+        val next = when (_authState.value.themeMode) {
+            ThemeMode.DARK -> ThemeMode.LIGHT
+            ThemeMode.LIGHT -> ThemeMode.SYSTEM
+            ThemeMode.SYSTEM -> ThemeMode.DARK
+        }
+        setThemeMode(next)
     }
 
     fun signOut() {
