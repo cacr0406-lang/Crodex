@@ -25,7 +25,7 @@ data class AuthState(
     val accountToken: String = "",
     val accountEmail: String = "",
     val baseUrl: String = "https://api.openai.com/v1",
-    val selectedModel: String = "gpt-5-codex",
+    val selectedModel: String = "gpt-4.1",
     val executionMode: ExecutionMode = ExecutionMode.LOCAL,
     val approvalPolicy: ApprovalPolicy = ApprovalPolicy.AUTO_EDIT,
     val themeMode: ThemeMode = ThemeMode.DARK
@@ -62,7 +62,13 @@ class AuthManager(context: Context) {
         val accountToken = prefs.getString("account_token", "") ?: ""
         val accountEmail = prefs.getString("account_email", "") ?: ""
         val baseUrl = prefs.getString("base_url", "https://api.openai.com/v1") ?: "https://api.openai.com/v1"
-        val selectedModel = prefs.getString("selected_model", "gpt-5-codex") ?: "gpt-5-codex"
+        val rawModel = prefs.getString("selected_model", "gpt-4.1") ?: "gpt-4.1"
+        val selectedModel = if (rawModel == "gpt-5-codex" || rawModel == "codex-mini-latest" || rawModel.isBlank()) {
+            prefs.edit().putString("selected_model", "gpt-4.1").apply()
+            "gpt-4.1"
+        } else {
+            rawModel
+        }
         val execName = prefs.getString("exec_mode", ExecutionMode.LOCAL.name) ?: ExecutionMode.LOCAL.name
         val execMode = runCatching { ExecutionMode.valueOf(execName) }.getOrDefault(ExecutionMode.LOCAL)
         val policyName = prefs.getString("approval_policy", ApprovalPolicy.AUTO_EDIT.name) ?: ApprovalPolicy.AUTO_EDIT.name

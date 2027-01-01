@@ -81,11 +81,12 @@ data class WorkspaceFile(
 
 object CodexModels {
     val available = listOf(
-        "gpt-5-codex",
-        "gpt-5.2",
-        "o3",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-4o",
+        "gpt-4o-mini",
         "o4-mini",
-        "codex-mini-latest",
-        "gpt-4.1"
+        "o3",
+        "o3-mini"
     )
 }
