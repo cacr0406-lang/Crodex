@@ -1,14 +1,18 @@
 package com.crodex.app.ui.theme
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -17,77 +21,77 @@ import androidx.compose.ui.unit.sp
 import com.crodex.app.auth.ThemeMode
 
 /**
- * Material 3 Monochrome (Black & White) Color Schemes
- * inspired by Pixel Material 3 tonal neutral surfaces and Codex Desktop minimalism.
+ * Material 3 Color Schemes with Dynamic Color (Material You) support on Android 12+
+ * and a rich Material 3 tonal palette fallback.
  */
 private val CrodexDarkColorScheme = darkColorScheme(
-    primary = Color(0xFFFFFFFF),
-    onPrimary = Color(0xFF0A0A0A),
-    primaryContainer = Color(0xFF2B2B2B),
-    onPrimaryContainer = Color(0xFFF5F5F5),
-    secondary = Color(0xFFD4D4D4),
-    onSecondary = Color(0xFF141414),
-    secondaryContainer = Color(0xFF262626),
-    onSecondaryContainer = Color(0xFFEBEBEB),
-    tertiary = Color(0xFFA3A3A3),
-    onTertiary = Color(0xFF121212),
-    tertiaryContainer = Color(0xFF1F1F1F),
-    onTertiaryContainer = Color(0xFFD4D4D4),
-    background = Color(0xFF0A0A0A),
-    onBackground = Color(0xFFF2F2F2),
-    surface = Color(0xFF0A0A0A),
-    onSurface = Color(0xFFF2F2F2),
-    surfaceVariant = Color(0xFF1C1C1C),
-    onSurfaceVariant = Color(0xFFA8A8A8),
-    surfaceContainerLowest = Color(0xFF050505),
-    surfaceContainerLow = Color(0xFF111111),
-    surfaceContainer = Color(0xFF161616),
-    surfaceContainerHigh = Color(0xFF1F1F1F),
-    surfaceContainerHighest = Color(0xFF292929),
-    outline = Color(0xFF3A3A3A),
-    outlineVariant = Color(0xFF242424),
-    inverseSurface = Color(0xFFF2F2F2),
-    inverseOnSurface = Color(0xFF121212),
-    inversePrimary = Color(0xFF0F0F0F),
-    error = Color(0xFFE5E5E5),
-    onError = Color(0xFF0A0A0A),
-    errorContainer = Color(0xFF2E2E2E),
-    onErrorContainer = Color(0xFFFFFFFF)
+    primary = Color(0xFFD0BCFF),
+    onPrimary = Color(0xFF381E72),
+    primaryContainer = Color(0xFF4F378B),
+    onPrimaryContainer = Color(0xFFEADDFF),
+    secondary = Color(0xFFCCC2DC),
+    onSecondary = Color(0xFF332D41),
+    secondaryContainer = Color(0xFF4A4458),
+    onSecondaryContainer = Color(0xFFE8DEF8),
+    tertiary = Color(0xFFEFB8C8),
+    onTertiary = Color(0xFF492532),
+    tertiaryContainer = Color(0xFF633B48),
+    onTertiaryContainer = Color(0xFFFFD8E4),
+    background = Color(0xFF141218),
+    onBackground = Color(0xFFE6E0E9),
+    surface = Color(0xFF141218),
+    onSurface = Color(0xFFE6E0E9),
+    surfaceVariant = Color(0xFF49454F),
+    onSurfaceVariant = Color(0xFFCAC4D0),
+    surfaceContainerLowest = Color(0xFF0F0D13),
+    surfaceContainerLow = Color(0xFF1D1B20),
+    surfaceContainer = Color(0xFF211F26),
+    surfaceContainerHigh = Color(0xFF2B2930),
+    surfaceContainerHighest = Color(0xFF36343B),
+    outline = Color(0xFF938F99),
+    outlineVariant = Color(0xFF49454F),
+    inverseSurface = Color(0xFFE6E0E9),
+    inverseOnSurface = Color(0xFF322F35),
+    inversePrimary = Color(0xFF6750A4),
+    error = Color(0xFFF2B8B5),
+    onError = Color(0xFF601410),
+    errorContainer = Color(0xFF8C1D18),
+    onErrorContainer = Color(0xFFF9DEDC)
 )
 
 private val CrodexLightColorScheme = lightColorScheme(
-    primary = Color(0xFF0F0F0F),
+    primary = Color(0xFF6750A4),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFE6E6E6),
-    onPrimaryContainer = Color(0xFF121212),
-    secondary = Color(0xFF3B3B3B),
+    primaryContainer = Color(0xFFEADDFF),
+    onPrimaryContainer = Color(0xFF21005D),
+    secondary = Color(0xFF625B71),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFECECEC),
-    onSecondaryContainer = Color(0xFF1A1A1A),
-    tertiary = Color(0xFF5C5C5C),
+    secondaryContainer = Color(0xFFE8DEF8),
+    onSecondaryContainer = Color(0xFF1D192B),
+    tertiary = Color(0xFF7D5260),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFF0F0F0),
-    onTertiaryContainer = Color(0xFF262626),
-    background = Color(0xFFFFFFFF),
-    onBackground = Color(0xFF111111),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF111111),
-    surfaceVariant = Color(0xFFF2F2F2),
-    onSurfaceVariant = Color(0xFF5A5A5A),
+    tertiaryContainer = Color(0xFFFFD8E4),
+    onTertiaryContainer = Color(0xFF31111D),
+    background = Color(0xFFFEF7FF),
+    onBackground = Color(0xFF1D1B20),
+    surface = Color(0xFFFEF7FF),
+    onSurface = Color(0xFF1D1B20),
+    surfaceVariant = Color(0xFFE7E0EC),
+    onSurfaceVariant = Color(0xFF49454F),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF8F8F8),
-    surfaceContainer = Color(0xFFF3F3F3),
-    surfaceContainerHigh = Color(0xFFECECEC),
-    surfaceContainerHighest = Color(0xFFE3E3E3),
-    outline = Color(0xFFC8C8C8),
-    outlineVariant = Color(0xFFE0E0E0),
-    inverseSurface = Color(0xFF161616),
-    inverseOnSurface = Color(0xFFF5F5F5),
-    inversePrimary = Color(0xFFFFFFFF),
-    error = Color(0xFF1A1A1A),
+    surfaceContainerLow = Color(0xFFF7F2FA),
+    surfaceContainer = Color(0xFFF3EDF7),
+    surfaceContainerHigh = Color(0xFFECE6F0),
+    surfaceContainerHighest = Color(0xFFE6E0E9),
+    outline = Color(0xFF79747E),
+    outlineVariant = Color(0xFFCAC4D0),
+    inverseSurface = Color(0xFF322F35),
+    inverseOnSurface = Color(0xFFF5EFF7),
+    inversePrimary = Color(0xFFD0BCFF),
+    error = Color(0xFFB3261E),
     onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFE5E5E5),
-    onErrorContainer = Color(0xFF0D0D0D)
+    errorContainer = Color(0xFFF9DEDC),
+    onErrorContainer = Color(0xFF410E0B)
 )
 
 val CrodexShapes = Shapes(
@@ -165,11 +169,20 @@ fun shouldUseDarkTheme(themeMode: ThemeMode): Boolean = when (themeMode) {
 @Composable
 fun CrodexTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
+    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val isDark = shouldUseDarkTheme(themeMode)
+    val colorScheme = when {
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            val context = LocalContext.current
+            if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        }
+        isDark -> CrodexDarkColorScheme
+        else -> CrodexLightColorScheme
+    }
     MaterialTheme(
-        colorScheme = if (isDark) CrodexDarkColorScheme else CrodexLightColorScheme,
+        colorScheme = colorScheme,
         typography = CrodexTypography,
         shapes = CrodexShapes,
         content = content
